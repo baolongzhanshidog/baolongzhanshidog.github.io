@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人专属主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #050518;
+            overflow-x: hidden;
+            color: #fff;
+        }
+        /* 星空背景 */
+        .star-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%,100% {opacity:0.2;}
+            50% {opacity:1;}
+        }
+        /* 封面区域 */
+        .cover-box{
+            position:fixed;
+            width:100%;
+            height:100vh;
+            top:0;left:0;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            z-index:99;
+            transition: all 0.8s ease;
+        }
+        .cover-box.hide{
+            opacity:0;
+            pointer-events:none;
+            transform:translateY(-30px);
+        }
+        .cover-title{
+            font-size:42px;
+            background: linear-gradient(90deg,#5ac8fa,#b26bff);
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom:40px;
+        }
+        .open-btn{
+            padding:14px 36px;
+            font-size:18px;
+            border:none;
+            border-radius:50px;
+            background:linear-gradient(135deg,#2563eb,#9333ea);
+            color:#fff;
+            cursor:pointer;
+            transition:0.3s;
+        }
+        .open-btn:hover{
+            transform:scale(1.08);
+            box-shadow:0 0 30px #6366f180;
+        }
+        /*个人内容容器 默认隐藏*/.container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            opacity:0;
+            transform:translateY(40px);
+            transition:all 0.8s ease;
+        }
+        .container.show{
+            opacity:1;
+            transform:translateY(0);
+        }
+        .card {
+            background: linear-gradient(145deg,rgba(25,30,60,0.85),rgba(15,20,45,0.85));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(120,180,255,0.2);
+            border-radius: 24px;
+            padding: 50px 45px;
+            box-shadow: 0 0 40px rgba(70,140,255,0.15);
+            transition: all 0.35s ease;
+            animation: slideUp 1s forwards;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 0 60px rgba(70,140,255,0.28);
+        }
+        @keyframes slideUp {
+            from {transform: translateY(60px);opacity:0;}
+            to {transform: translateY(0);opacity:1;}
+        }
+        h1 {
+            font-size: 38px;
+            background: linear-gradient(90deg,#5ac8fa,#b26bff);
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom:30px;
+        }
+        .info-item {
+            font-size:18px;
+            line-height:2;
+            margin:12px 0;
+            color:#d8e4ff;
+        }
+        .info-item strong {
+            color:#83bfff;
+            font-size:19px;
+        }
+        .tag-wrap {
+            margin-top:30px;
+        }
+        .tag {
+            display:inline-block;
+            padding:8px 18px;
+            margin:7px 6px;
+            border-radius:99px;
+            background:linear-gradient(135deg,#2563eb,#9333ea);
+            font-size:15px;
+            cursor:pointer;
+            transition: transform 0.2s;
+        }
+        .tag:active{
+            transform: scale(1.2);
+        }
+        .footer-text {
+            margin-top:40px;
+            text-align:center;
+            color:#8899bb;
+            font-size:14px;
+            cursor:pointer;
+        }
+        /*弹窗样式*/.modal{
+            display:none;
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background:rgba(0,0,0,0.7);
+            z-index:999;
+        }
+        .modal-box{
+            width:320px;
+            background:#161b38;
+            margin:25vh auto;
+            padding:30px;
+            border-radius:16px;
+            text-align:center;
+            border:1px solid #609fff;
+        }
+        .close-btn{
+            margin-top:20px;
+            padding:7px 22px;
+            border:none;
+            border-radius:8px;
+            background:#3b82f6;
+            color:#fff;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="star-bg" id="starBox"></div>
+
+<!--封面区域 初始显示-->
+<div class="cover-box" id="cover">
+    <div class="cover-title">欢迎来到我的个人主页</div>
+    <button class="open-btn" onclick="openInfo()">查看信息</button>
+</div>
+
+<!--弹窗-->
+<div class="modal" id="popModal">
+    <div class="modal-box">
+        <h3>✨个人寄语</h3>
+        <p id="msgText" style="margin:20px 0;color:#c5d9ff;"></p>
+        <button class="close-btn" onclick="closeModal()">关闭</button>
+    </div>
+</div>
+
+<!--个人信息 初始隐藏-->
+<div class="container" id="contentBox">
+    <div class="card" id="mainCard">
+        <h1>陈梓轩｜个性化个人主页</h1>
+        <div class="info-item"><strong>姓名：</strong>陈梓轩</div>
+        <div class="info-item"><strong>所学专业：</strong>轮机工程专业</div>
+        <div class="info-item"><strong>兴趣特长：</strong>足球，户外探险，阅读，摄影</div>
+        <div class="info-item"><strong>个人简介：</strong>热衷于前沿信息技术，擅长利用AI工具高效完成设计与开发，持续自学前后端知识，注重创意与实用性结合，喜欢动手落地各类小项目。</div>
+        <div class="tag-wrap">
+            <span class="tag" onclick="tagClick(this)">户外爱好者</span>
+            <span class="tag" onclick="tagClick(this)">网页设计师</span>
+            <span class="tag" onclick="tagClick(this)">开源爱好者</span>
+            <span class="tag" onclick="tagClick(this)">GitHub创作者</span>
+        </div>
+        <div class="footer-text" onclick="openModal()">
+            · 点击查看座右铭
+        </div>
+    </div>
+</div><script>
+//星空容器与元素绑定
+const box = document.getElementById('starBox');
+const mainCard = document.getElementById('mainCard');
+const modal = document.getElementById('popModal');
+const msgText = document.getElementById('msgText');
+const cover = document.getElementById('cover');
+const contentBox = document.getElementById('contentBox');
+
+//批量生成初始星星
+function createStar(){
+    let s = document.createElement('div');
+    s.className='star';
+    let size = Math.random()*3+1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.animationDelay = Math.random()*3+'s';
+    box.appendChild(s);
+}
+//载入180颗星
+for(let i=0;i<180;i++) createStar();
+
+//空白处点击生成新星星（修复点击判断）
+document.addEventListener('click',function(e){
+    if(e.target.id==="starBox" || e.target.tagName==="BODY"){
+        createStar();
+    }
+})
+
+//卡片随机光晕颜色
+const colorArr = [
+    'rgba(70,140,255,0.28)',
+    'rgba(236,72,153,0.3)',
+    'rgba(20,220,180,0.3)',
+    'rgba(240,180,40,0.3)'
+]
+mainCard.onclick = function(){
+    let ran = colorArr[Math.floor(Math.random()*colorArr.length)];
+    this.style.boxShadow = `0 0 65px ${ran}`;
+}
+
+//标签点击弹窗
+function tagClick(el){
+    alert(`你点击了标签：${el.innerText}`)
+}
+
+//座右铭文本库
+const words = [
+    "保持热爱，奔赴山海",
+    "持续学习，不断精进技术",
+    "用好AI，创造更多实用作品",
+    "脚踏实地，慢慢成长",
+    "代码书写热爱，实践成就自己"
+]
+//打开寄语弹窗
+function openModal(){
+    let r = words[Math.floor(Math.random()*words.length)];
+    msgText.innerText = r;
+    modal.style.display="block";
+}
+//关闭弹窗
+function closeModal(){
+    modal.style.display="none";
+}
+
+//打开个人信息
+function openInfo(){
+    cover.classList.add('hide');
+    contentBox.classList.add('show');
+}
+</script>
+</body>
+</html>
